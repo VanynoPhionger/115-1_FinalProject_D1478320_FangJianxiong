@@ -1,0 +1,17 @@
+# Rahasia & konfigurasi lokal ESP32
+esp32/wifi_config.py
+esp32/secrets.py
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Berkas video besar (tetap sertakan di .zip saat pengumpulan)
+video/*.mp4
