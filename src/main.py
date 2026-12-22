@@ -52,7 +52,7 @@ def run_self_checks() -> None:
     assert classify_door_state(12.4, 10.0) == "CLOSED"
     assert classify_door_state(7.3, 10.0) == "OPEN"
     assert classify_door_state(None, 10.0) == "ERROR"
-    assert retry_backoff_recursive(3, 3, 0.5) == 3.5
+    assert retry_backoff_recursive(1, 3, 0.5) == 3.5
 
 
 def main() -> None:

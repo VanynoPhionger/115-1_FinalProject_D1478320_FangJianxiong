@@ -92,7 +92,6 @@ The **MVP** covers distance measurement with the HC-SR04, a local LED and buzzer
 ## 5. Proof
 
 - Demo video: [video/demo.mp4](video/demo.mp4)
-- Case study:
 
 **Test case table** (`CLOSED_THRESHOLD_CM = 10.0`, `INVERT_LOGIC = True`):
 
