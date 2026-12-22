@@ -2,16 +2,16 @@ import time, json, network
 from machine import Pin, PWM
 from umqtt.simple import MQTTClient
 
-STUDENT_ID = "D1478320"
-WIFI_SSID = "cukipoi"
-WIFI_PASS = "ndaktahu"
+# Kredensial dibaca dari wifi_config.py (tidak di-commit, ada di .gitignore).
+# Salin wifi_config.example.py menjadi wifi_config.py lalu isi nilai aslinya.
+try:
+    from wifi_config import (STUDENT_ID, WIFI_SSID, WIFI_PASS,
+                             MQTT_HOST, MQTT_PORT, MQTT_USER, MQTT_PASS)
+except ImportError:
+    raise RuntimeError("wifi_config.py tidak ditemukan: salin dari wifi_config.example.py")
 
-MQTT_HOST = "mqtt.clearsky.idv.tw"
-MQTT_PORT = 8883
-MQTT_USER = "aita"
-MQTT_PASS = "AITAb109"
 CLIENT_ID = STUDENT_ID.encode()
-TOPIC = (STUDENT_ID + "/aita/esp32/dht11").encode()
+TOPIC = (STUDENT_ID + "/aita/esp32/dht22").encode()
 
 # Samakan dengan kode Thonny sebelumnya
 CLOSED_THRESHOLD_CM = 10.0
@@ -25,8 +25,8 @@ PULSE_GAP_S = 0.25
 trig, echo = Pin(18, Pin.OUT), Pin(19, Pin.IN)
 buzzer = Pin(4, Pin.OUT)
 buzzer_pwm = PWM(buzzer, freq=BUZZER_FREQ_HZ, duty=0) if USE_PWM else None
-led_r, led_g, led_b = Pin(23, Pin.OUT), Pin(22, Pin.OUT), Pin(21, Pin.OUT)
-trig.value(0); buzzer.value(0)
+led_r = Pin(23, Pin.OUT)
+trig.value(0); buzzer.value(0); led_r.value(0)
 
 def buzzer_off():
     if USE_PWM and buzzer_pwm:
@@ -70,7 +70,7 @@ def mqtt_connect():
     c = MQTTClient(CLIENT_ID, MQTT_HOST, port=MQTT_PORT, user=MQTT_USER, password=MQTT_PASS,
                    keepalive=60, ssl=True, ssl_params={"server_hostname": MQTT_HOST})
     c.connect()
-    print("MQTT OK")
+    print("MQTT OK (PUB:", TOPIC.decode(), ")")
     return c
 
 def read_cm():
@@ -104,9 +104,8 @@ def main():
             state = classify_state(d)
             is_open = (state == "OPEN")
 
-            led_r.value(1 if is_open else 0)
-            led_g.value(0 if is_open else 1)
-            led_b.value(1 if state == "ERROR" else 0)
+            # LED menyala saat CLOSED, mati saat OPEN / ERROR
+            led_r.value(1 if state == "CLOSED" else 0)
 
             now = time.ticks_ms()
             if is_open and time.ticks_diff(now, last_beep) >= int((PULSE_DURATION_S + PULSE_GAP_S) * 1000):
@@ -127,6 +126,7 @@ def main():
             time.sleep(0.05)
     finally:
         buzzer_off()
+        led_r.value(0)
         if buzzer_pwm:
             buzzer_pwm.deinit()
 
