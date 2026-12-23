@@ -105,7 +105,7 @@ The **MVP** covers distance measurement with the HC-SR04, a local LED and buzzer
 ### A. Node-RED
 
 1. **Upload the ESP32 code:** Copy `main.py` to the ESP32 using Thonny, adjust the Wi-Fi/MQTT configuration if needed, then run or reset the board.
-2. **Import the Node-RED flow:** Open Node-RED (`Menu → Import`), choose `flows.json`, make sure the **MQTT In** node uses the topic `D1478320/aita/esp32/dht22` on `mqtt.clearsky.idv.tw:8883`, click **Deploy**, then open `/ui`.
+2. **Import the Node-RED flow:** Open Node-RED (`Menu → Import`), choose `flow.json`, make sure the **MQTT In** node uses the topic `D1478320/aita/esp32/dht22` on `mqtt.clearsky.idv.tw:8883`, click **Deploy**, then open `/ui`.
 3. **Verify:** Watch the serial output `IP:`, `MQTT OK`, and `PUB:`, as well as the `State` and `Distance` display on the dashboard.
 
 ### B. Python Backend
@@ -131,7 +131,7 @@ The **MVP** covers distance measurement with the HC-SR04, a local LED and buzzer
 4. **Run the Python backend:**
 
    ```bash
-   uv run src/mqtt_backend.py
+   uv run src/main.py
    ```
 
    The program asks for the safe distance threshold (press Enter for the default of 10 cm), reads every distance sent by the ESP32, determines the state, and sends LED and buzzer commands back. Logs are saved to `data/log.csv` and `data/log.json` every 10 readings and when the program is stopped with `Ctrl + C`.
